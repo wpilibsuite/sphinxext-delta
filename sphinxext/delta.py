@@ -63,7 +63,7 @@ class ChangedFilesTocTree(TocTree):
             if docname not in self.env.found_docs:
                 del self.content[index]
 
-        super().parse_content(toctree)
+        return super().parse_content(toctree)
 
 
 def on_rtd() -> bool:
