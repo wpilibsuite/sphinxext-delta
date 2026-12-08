@@ -1,7 +1,7 @@
 extensions = ["sphinx.ext.todo", "sphinxext.delta"]
 
 master_doc = "index"
-exclude_patterns = ["_build"]
+exclude_patterns = ["_build", "excluded.rst"]
 
 # removes most of the HTML
 html_theme = "basic"

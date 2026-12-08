@@ -38,6 +38,10 @@ def set_rtd_env(monkeypatch):
                         "status": "added",
                         "filename": "tests/roots/test-basic/new_page.rst",
                     },
+                    {
+                        "status": "modified",
+                        "filename": "tests/roots/test-basic/excluded.rst",
+                    },
                 ]
 
         return FakeResponse()
