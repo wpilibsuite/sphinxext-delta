@@ -7,6 +7,7 @@ from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.application import logger
 from sphinx.directives.other import TocTree
+from sphinx.util import docname_join
 
 
 def NoWarnings(func):
@@ -51,6 +52,17 @@ class NoWarningsToctree(TocTree):
 
     @NoWarnings
     def parse_content(self, toctree: addnodes.toctree):
+        return super().parse_content(toctree)
+
+
+class ChangedFilesTocTree(TocTree):
+    def parse_content(self, toctree: addnodes.toctree):
+        # Sphinx has already applied the build's exclusions to found_docs.
+        for index in range(len(self.content) - 1, -1, -1):
+            docname = docname_join(self.env.docname, self.content[index][:-4])
+            if docname not in self.env.found_docs:
+                del self.content[index]
+
         return super().parse_content(toctree)
 
 
@@ -104,7 +116,7 @@ def inject_changed_files(html_context: Dict[str, str], app: Sphinx) -> None:
     changes_rst = "".join(
         [
             "\n",
-            ".. nowarningstoctree::\n",
+            ".. delta-changed-files::\n",
             "   :maxdepth: 1\n",
             "   :caption: PR CHANGED FILES\n",
             "\n",
@@ -152,6 +164,7 @@ def setup(app: Sphinx) -> Dict[str, Any]:
     app.add_config_value("delta_doc_path", None, str)
     app.add_config_value("delta_inject_location", None, str)
     app.add_directive("nowarningstoctree", NoWarningsToctree)
+    app.add_directive("delta-changed-files", ChangedFilesTocTree)
 
     return {
         "parallel_read_safe": True,
